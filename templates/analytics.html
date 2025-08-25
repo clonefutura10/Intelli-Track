@@ -1,0 +1,698 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - IntelliTrack{% endblock %}
+{% block page_title %}Analytics{% endblock %}
+
+{% block content %}
+<div class="analytics-container">
+    <!-- Header Section -->
+    <div class="analytics-header card">
+        <div class="header-content">
+            <div class="header-text">
+                <h2>📊 Analytics Dashboard</h2>
+                <p>Track your productivity, progress, and performance insights</p>
+            </div>
+            <div class="date-filter">
+                <select id="timeRange" class="form-input form-select" onchange="loadAnalytics()">
+                    <option value="7">Last 7 Days</option>
+                    <option value="30" selected>Last 30 Days</option>
+                    <option value="90">Last 3 Months</option>
+                    <option value="365">Last Year</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-icon">
+                <i class="fas fa-tasks"></i>
+            </div>
+            <div class="metric-content">
+                <div class="metric-number" id="totalTasksMetric">0</div>
+                <div class="metric-label">Total Tasks</div>
+                <div class="metric-change positive" id="tasksChange">+0%</div>
+            </div>
+        </div>
+        
+        <div class="metric-card">
+            <div class="metric-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="metric-content">
+                <div class="metric-number" id="completedTasksMetric">0</div>
+                <div class="metric-label">Completed Tasks</div>
+                <div class="metric-change positive" id="completedChange">+0%</div>
+            </div>
+        </div>
+        
+        <div class="metric-card">
+            <div class="metric-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="metric-content">
+                <div class="metric-number" id="focusTimeMetric">0h</div>
+                <div class="metric-label">Focus Time</div>
+                <div class="metric-change positive" id="focusChange">+0%</div>
+            </div>
+        </div>
+        
+        <div class="metric-card">
+            <div class="metric-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="metric-content">
+                <div class="metric-number" id="productivityMetric">0%</div>
+                <div class="metric-label">Productivity Score</div>
+                <div class="metric-change positive" id="productivityChange">+0%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-grid">
+        <!-- Task Completion Chart -->
+        <div class="chart-card card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-chart-bar"></i>
+                    Task Completion Trend
+                </h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="taskChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Productivity Distribution -->
+        <div class="chart-card card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-chart-pie"></i>
+                    Task Priority Distribution
+                </h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="priorityChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Stats -->
+    <div class="stats-grid">
+        <!-- Weekly Progress -->
+        <div class="stat-card card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-calendar-week"></i>
+                    Weekly Progress
+                </h3>
+            </div>
+            <div class="weekly-stats" id="weeklyStats">
+                <!-- Weekly stats will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Top Performing Days -->
+        <div class="stat-card card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-trophy"></i>
+                    Top Performing Days
+                </h3>
+            </div>
+            <div class="top-days" id="topDays">
+                <!-- Top days will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Timeline -->
+    <div class="timeline-card card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-history"></i>
+                Recent Activity Timeline
+            </h3>
+        </div>
+        <div class="activity-timeline" id="activityTimeline">
+            <!-- Activity timeline will be loaded here -->
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.analytics-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.analytics-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+}
+
+.header-text h2 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    color: white;
+}
+
+.header-text p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin: 0;
+}
+
+.date-filter {
+    min-width: 150px;
+}
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.metric-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.metric-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+}
+
+.metric-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+}
+
+.metric-content {
+    flex: 1;
+}
+
+.metric-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 0.25rem;
+}
+
+.metric-label {
+    font-size: 0.9rem;
+    color: #7f8c8d;
+    margin-bottom: 0.5rem;
+}
+
+.metric-change {
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.metric-change.positive {
+    color: #27ae60;
+}
+
+.metric-change.negative {
+    color: #e74c3c;
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.chart-card {
+    min-height: 400px;
+}
+
+.chart-container {
+    padding: 1rem;
+    height: 350px;
+    position: relative;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.weekly-stats {
+    display: grid;
+    gap: 1rem;
+}
+
+.week-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.week-item:hover {
+    background: #e9ecef;
+}
+
+.week-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.week-day {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.week-details h4 {
+    margin: 0;
+    font-size: 1rem;
+    color: #2c3e50;
+}
+
+.week-details p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #7f8c8d;
+}
+
+.week-stats {
+    text-align: right;
+}
+
+.week-stats .stat-number {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.week-stats .stat-label {
+    font-size: 0.8rem;
+    color: #7f8c8d;
+}
+
+.top-days {
+    display: grid;
+    gap: 1rem;
+}
+
+.top-day-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 10px;
+    border-left: 4px solid #3498db;
+}
+
+.top-day-rank {
+    width: 30px;
+    height: 30px;
+    background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.top-day-info {
+    flex: 1;
+    margin-left: 1rem;
+}
+
+.top-day-info h4 {
+    margin: 0;
+    font-size: 1rem;
+    color: #2c3e50;
+}
+
+.top-day-info p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #7f8c8d;
+}
+
+.top-day-score {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #27ae60;
+}
+
+.activity-timeline {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.timeline-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+    border-bottom: 1px solid #f1f3f4;
+    transition: all 0.3s ease;
+}
+
+.timeline-item:hover {
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.timeline-item:last-child {
+    border-bottom: none;
+}
+
+.timeline-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.timeline-icon.task {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+}
+
+.timeline-icon.completed {
+    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+}
+
+.timeline-icon.pomodoro {
+    background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+}
+
+.timeline-content {
+    flex: 1;
+}
+
+.timeline-title {
+    font-weight: 500;
+    color: #2c3e50;
+    margin-bottom: 0.25rem;
+}
+
+.timeline-time {
+    font-size: 0.85rem;
+    color: #7f8c8d;
+}
+
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .metric-card {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let taskChart, priorityChart;
+let currentAnalytics = {};
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadAnalytics();
+});
+
+async function loadAnalytics() {
+    try {
+        showLoading();
+        const timeRange = document.getElementById('timeRange').value;
+        
+        const response = await app.makeAuthenticatedRequest(`/api/analytics?days=${timeRange}`);
+        if (response && response.ok) {
+            currentAnalytics = await response.json();
+            updateMetrics();
+            updateCharts();
+            updateWeeklyStats();
+            updateTopDays();
+            updateActivityTimeline();
+        }
+    } catch (error) {
+        console.error('Error loading analytics:', error);
+        showNotification('Error loading analytics', 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+function updateMetrics() {
+    const analytics = currentAnalytics;
+    
+    document.getElementById('totalTasksMetric').textContent = analytics.total_tasks || 0;
+    document.getElementById('completedTasksMetric').textContent = analytics.completed_tasks || 0;
+    document.getElementById('focusTimeMetric').textContent = formatHours(analytics.focus_time || 0);
+    document.getElementById('productivityMetric').textContent = (analytics.productivity_score || 0) + '%';
+    
+    // Update change indicators (simplified for demo)
+    document.getElementById('tasksChange').textContent = '+12%';
+    document.getElementById('completedChange').textContent = '+8%';
+    document.getElementById('focusChange').textContent = '+15%';
+    document.getElementById('productivityChange').textContent = '+5%';
+}
+
+function updateCharts() {
+    updateTaskChart();
+    updatePriorityChart();
+}
+
+function updateTaskChart() {
+    const ctx = document.getElementById('taskChart').getContext('2d');
+    
+    if (taskChart) {
+        taskChart.destroy();
+    }
+    
+    // Sample data - replace with real data from analytics
+    const data = {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        datasets: [{
+            label: 'Tasks Created',
+            data: [5, 8, 12, 6, 9, 4, 7],
+            borderColor: '#3498db',
+            backgroundColor: 'rgba(52, 152, 219, 0.1)',
+            tension: 0.4
+        }, {
+            label: 'Tasks Completed',
+            data: [3, 6, 10, 5, 8, 3, 6],
+            borderColor: '#2ecc71',
+            backgroundColor: 'rgba(46, 204, 113, 0.1)',
+            tension: 0.4
+        }]
+    };
+    
+    taskChart = new Chart(ctx, {
+        type: 'line',
+        data: data,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+function updatePriorityChart() {
+    const ctx = document.getElementById('priorityChart').getContext('2d');
+    
+    if (priorityChart) {
+        priorityChart.destroy();
+    }
+    
+    // Sample data - replace with real data from analytics
+    const data = {
+        labels: ['High Priority', 'Medium Priority', 'Low Priority'],
+        datasets: [{
+            data: [30, 50, 20],
+            backgroundColor: [
+                '#e74c3c',
+                '#f39c12',
+                '#2ecc71'
+            ],
+            borderWidth: 0
+        }]
+    };
+    
+    priorityChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: data,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                }
+            }
+        }
+    });
+}
+
+function updateWeeklyStats() {
+    const container = document.getElementById('weeklyStats');
+    
+    // Sample weekly data
+    const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const weekData = [
+        { tasks: 8, completed: 6, focus: 4 },
+        { tasks: 12, completed: 10, focus: 6 },
+        { tasks: 6, completed: 5, focus: 3 },
+        { tasks: 9, completed: 8, focus: 5 },
+        { tasks: 7, completed: 6, focus: 4 },
+        { tasks: 4, completed: 3, focus: 2 },
+        { tasks: 5, completed: 4, focus: 3 }
+    ];
+    
+    container.innerHTML = weekDays.map((day, index) => {
+        const data = weekData[index];
+        const dayShort = day.substring(0, 3);
+        
+        return `
+            <div class="week-item">
+                <div class="week-info">
+                    <div class="week-day">${dayShort}</div>
+                    <div class="week-details">
+                        <h4>${day}</h4>
+                        <p>${data.completed}/${data.tasks} tasks completed</p>
+                    </div>
+                </div>
+                <div class="week-stats">
+                    <div class="stat-number">${data.focus}h</div>
+                    <div class="stat-label">Focus time</div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function updateTopDays() {
+    const container = document.getElementById('topDays');
+    
+    // Sample top days data
+    const topDays = [
+        { day: 'Tuesday', score: 95, tasks: 12, completed: 10 },
+        { day: 'Thursday', score: 89, tasks: 9, completed: 8 },
+        { day: 'Friday', score: 86, tasks: 7, completed: 6 },
+        { day: 'Monday', score: 75, tasks: 8, completed: 6 },
+        { day: 'Wednesday', score: 83, tasks: 6, completed: 5 }
+    ];
+    
+    container.innerHTML = topDays.map((day, index) => `
+        <div class="top-day-item">
+            <div class="top-day-rank">${index + 1}</div>
+            <div class="top-day-info">
+                <h4>${day.day}</h4>
+                <p>${day.completed}/${day.tasks} tasks completed</p>
+            </div>
+            <div class="top-day-score">${day.score}%</div>
+        </div>
+    `).join('');
+}
+
+function updateActivityTimeline() {
+    const container = document.getElementById('activityTimeline');
+    
+    // Sample activity data
+    const activities = [
+        { type: 'completed', title: 'Completed "Study React Hooks"', time: '2 hours ago' },
+        { type: 'task', title: 'Created "Prepare for Interview"', time: '4 hours ago' },
+        { type: 'pomodoro', title: 'Completed Pomodoro session', time: '6 hours ago' },
+        { type: 'completed', title: 'Completed "Read Documentation"', time: '1 day ago' },
+        { type: 'task', title: 'Created "Practice Algorithms"', time: '1 day ago' }
+    ];
+    
+    container.innerHTML = activities.map(activity => `
+        <div class="timeline-item">
+            <div class="timeline-icon ${activity.type}">
+                <i class="fas fa-${activity.type === 'completed' ? 'check' : (activity.type === 'pomodoro' ? 'clock' : 'plus')}"></i>
+            </div>
+            <div class="timeline-content">
+                <div class="timeline-title">${activity.title}</div>
+                <div class="timeline-time">${activity.time}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function formatHours(minutes) {
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+    return hours > 0 ? `${hours}h ${remainingMinutes}m` : `${remainingMinutes}m`;
+}
+</script>
+{% endblock %}

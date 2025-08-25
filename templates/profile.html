@@ -1,0 +1,781 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - IntelliTrack{% endblock %}
+{% block page_title %}Profile{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <!-- Profile Header -->
+    <div class="profile-header card">
+        <div class="profile-cover">
+            <div class="profile-avatar">
+                <i class="fas fa-user-circle"></i>
+            </div>
+        </div>
+        <div class="profile-info">
+            <h2 id="profileName">Student Name</h2>
+            <p id="profileEmail">student@email.com</p>
+            <div class="profile-stats">
+                <div class="stat">
+                    <span class="stat-number" id="profileTasks">0</span>
+                    <span class="stat-label">Tasks</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number" id="profileSessions">0</span>
+                    <span class="stat-label">Study Sessions</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number" id="profileRoadmaps">0</span>
+                    <span class="stat-label">Roadmaps</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Content -->
+    <div class="profile-content">
+        <!-- Personal Information -->
+        <div class="profile-section card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-user"></i>
+                    Personal Information
+                </h3>
+                <button class="btn btn-sm btn-outline" onclick="toggleEditMode()" id="editBtn">
+                    <i class="fas fa-edit"></i>
+                    Edit
+                </button>
+            </div>
+            
+            <form id="profileForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="profileNameInput" class="form-input" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="profileEmailInput" class="form-input" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Education Level</label>
+                        <select id="profileEducationLevel" class="form-input form-select" disabled>
+                            <option value="school">School Student</option>
+                            <option value="college">College Student</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Field of Study</label>
+                        <input type="text" id="profileFieldOfStudy" class="form-input" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Institution</label>
+                        <input type="text" id="profileInstitution" class="form-input" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Academic Year/Grade</label>
+                        <input type="text" id="profileAcademicYear" class="form-input" readonly>
+                    </div>
+                </div>
+                
+                <div class="form-actions" id="formActions" style="display: none;">
+                    <button type="button" class="btn btn-outline" onclick="cancelEdit()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Preferences -->
+        <div class="profile-section card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-cog"></i>
+                    Preferences
+                </h3>
+            </div>
+            
+            <div class="preferences-grid">
+                <div class="preference-item">
+                    <div class="preference-info">
+                        <h4>Email Notifications</h4>
+                        <p>Receive email reminders for tasks and deadlines</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="emailNotifications" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="preference-item">
+                    <div class="preference-info">
+                        <h4>Study Reminders</h4>
+                        <p>Get notifications for scheduled study sessions</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="studyReminders" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="preference-item">
+                    <div class="preference-info">
+                        <h4>Progress Reports</h4>
+                        <p>Weekly progress summaries and insights</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="progressReports">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="preference-item">
+                    <div class="preference-info">
+                        <h4>Dark Mode</h4>
+                        <p>Use dark theme for better eye comfort</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="darkMode">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Security -->
+        <div class="profile-section card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-shield-alt"></i>
+                    Account Security
+                </h3>
+            </div>
+            
+            <div class="security-actions">
+                <button class="btn btn-outline" onclick="openChangePasswordModal()">
+                    <i class="fas fa-key"></i>
+                    Change Password
+                </button>
+                <button class="btn btn-outline" onclick="exportData()">
+                    <i class="fas fa-download"></i>
+                    Export My Data
+                </button>
+                <button class="btn btn-danger" onclick="deleteAccount()">
+                    <i class="fas fa-trash"></i>
+                    Delete Account
+                </button>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="profile-section card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-history"></i>
+                    Recent Activity
+                </h3>
+            </div>
+            
+            <div class="activity-list" id="activityList">
+                <div class="loading-placeholder">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading recent activity...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div id="changePasswordModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fas fa-key"></i>
+                Change Password
+            </h3>
+            <button class="modal-close" onclick="closeChangePasswordModal()">&times;</button>
+        </div>
+        
+        <form id="changePasswordForm">
+            <div class="form-group">
+                <label for="currentPassword" class="form-label">Current Password</label>
+                <input type="password" id="currentPassword" class="form-input" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="newPassword" class="form-label">New Password</label>
+                <input type="password" id="newPassword" class="form-input" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                <input type="password" id="confirmPassword" class="form-input" required>
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" class="btn btn-outline" onclick="closeChangePasswordModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    Change Password
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.profile-container {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.profile-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 0;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    overflow: hidden;
+}
+
+.profile-cover {
+    height: 200px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.8) 0%, rgba(118, 75, 162, 0.8) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.profile-avatar {
+    width: 120px;
+    height: 120px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: white;
+    backdrop-filter: blur(10px);
+    border: 4px solid rgba(255, 255, 255, 0.3);
+}
+
+.profile-info {
+    padding: 2rem;
+    text-align: center;
+}
+
+.profile-info h2 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    color: white;
+}
+
+.profile-info p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin-bottom: 1.5rem;
+}
+
+.profile-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+}
+
+.stat {
+    text-align: center;
+}
+
+.stat-number {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: white;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+.profile-content {
+    display: grid;
+    gap: 2rem;
+}
+
+.profile-section {
+    margin-bottom: 0;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid #f8f9fa;
+}
+
+.preferences-grid {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.preference-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.preference-item:hover {
+    background: #e9ecef;
+}
+
+.preference-info h4 {
+    margin: 0 0 0.25rem 0;
+    color: #2c3e50;
+}
+
+.preference-info p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #7f8c8d;
+}
+
+/* Switch Toggle */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 34px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: #3498db;
+}
+
+input:focus + .slider {
+    box-shadow: 0 0 1px #3498db;
+}
+
+input:checked + .slider:before {
+    transform: translateX(26px);
+}
+
+.security-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.activity-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.activity-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+    border-bottom: 1px solid #f1f3f4;
+    transition: all 0.3s ease;
+}
+
+.activity-item:hover {
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.activity-icon.task {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+}
+
+.activity-icon.completed {
+    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+}
+
+.activity-icon.pomodoro {
+    background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+}
+
+.activity-icon.roadmap {
+    background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+}
+
+.activity-content {
+    flex: 1;
+}
+
+.activity-title {
+    font-weight: 500;
+    color: #2c3e50;
+    margin-bottom: 0.25rem;
+}
+
+.activity-time {
+    font-size: 0.85rem;
+    color: #7f8c8d;
+}
+
+.loading-placeholder {
+    text-align: center;
+    padding: 3rem;
+    color: #7f8c8d;
+}
+
+.loading-placeholder i {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+@media (max-width: 768px) {
+    .profile-stats {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .security-actions {
+        flex-direction: column;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let isEditMode = false;
+let currentUser = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadProfile();
+    loadPreferences();
+    loadRecentActivity();
+    setupEventListeners();
+});
+
+function setupEventListeners() {
+    document.getElementById('profileForm').addEventListener('submit', updateProfile);
+    document.getElementById('changePasswordForm').addEventListener('submit', changePassword);
+    
+    // Preference toggles
+    document.querySelectorAll('.switch input').forEach(toggle => {
+        toggle.addEventListener('change', savePreferences);
+    });
+}
+
+async function loadProfile() {
+    try {
+        const response = await app.makeAuthenticatedRequest('/api/user/profile');
+        if (response && response.ok) {
+            currentUser = await response.json();
+            updateProfileDisplay(currentUser);
+        }
+    } catch (error) {
+        console.error('Error loading profile:', error);
+        showNotification('Error loading profile', 'error');
+    }
+}
+
+function updateProfileDisplay(user) {
+    document.getElementById('profileName').textContent = user.name || 'Student Name';
+    document.getElementById('profileEmail').textContent = user.email || 'student@email.com';
+    
+    document.getElementById('profileNameInput').value = user.name || '';
+    document.getElementById('profileEmailInput').value = user.email || '';
+    document.getElementById('profileEducationLevel').value = user.education_level || 'college';
+    document.getElementById('profileFieldOfStudy').value = user.field_of_study || '';
+    document.getElementById('profileInstitution').value = user.institution_name || '';
+    document.getElementById('profileAcademicYear').value = user.academic_year || user.school_grade || '';
+}
+
+function toggleEditMode() {
+    isEditMode = !isEditMode;
+    const editBtn = document.getElementById('editBtn');
+    const formActions = document.getElementById('formActions');
+    const inputs = document.querySelectorAll('#profileForm input, #profileForm select');
+    
+    if (isEditMode) {
+        editBtn.innerHTML = '<i class="fas fa-times"></i> Cancel';
+        editBtn.classList.remove('btn-outline');
+        editBtn.classList.add('btn-danger');
+        formActions.style.display = 'flex';
+        
+        inputs.forEach(input => {
+            input.readOnly = false;
+            input.disabled = false;
+        });
+    } else {
+        editBtn.innerHTML = '<i class="fas fa-edit"></i> Edit';
+        editBtn.classList.remove('btn-danger');
+        editBtn.classList.add('btn-outline');
+        formActions.style.display = 'none';
+        
+        inputs.forEach(input => {
+            input.readOnly = true;
+            input.disabled = true;
+        });
+        
+        // Reset form to original values
+        updateProfileDisplay(currentUser);
+    }
+}
+
+function cancelEdit() {
+    toggleEditMode();
+}
+
+async function updateProfile(e) {
+    e.preventDefault();
+    
+    const formData = {
+        name: document.getElementById('profileNameInput').value,
+        field_of_study: document.getElementById('profileFieldOfStudy').value,
+        institution_name: document.getElementById('profileInstitution').value,
+        academic_year: document.getElementById('profileAcademicYear').value,
+        education_level: document.getElementById('profileEducationLevel').value
+    };
+    
+    try {
+        showLoading();
+        const response = await app.makeAuthenticatedRequest('/api/user/profile', {
+            method: 'PUT',
+            body: JSON.stringify(formData)
+        });
+        
+        if (response && response.ok) {
+            showNotification('Profile updated successfully!', 'success');
+            toggleEditMode();
+            loadProfile();
+        }
+    } catch (error) {
+        console.error('Error updating profile:', error);
+        showNotification('Error updating profile', 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+function loadPreferences() {
+    const preferences = Storage.get('userPreferences', {
+        emailNotifications: true,
+        studyReminders: true,
+        progressReports: false,
+        darkMode: false
+    });
+    
+    document.getElementById('emailNotifications').checked = preferences.emailNotifications;
+    document.getElementById('studyReminders').checked = preferences.studyReminders;
+    document.getElementById('progressReports').checked = preferences.progressReports;
+    document.getElementById('darkMode').checked = preferences.darkMode;
+}
+
+function savePreferences() {
+    const preferences = {
+        emailNotifications: document.getElementById('emailNotifications').checked,
+        studyReminders: document.getElementById('studyReminders').checked,
+        progressReports: document.getElementById('progressReports').checked,
+        darkMode: document.getElementById('darkMode').checked
+    };
+    
+    Storage.set('userPreferences', preferences);
+    showNotification('Preferences saved!', 'success');
+}
+
+async function loadRecentActivity() {
+    try {
+        // Load tasks
+        const tasksResponse = await app.makeAuthenticatedRequest('/api/tasks');
+        const tasks = tasksResponse && tasksResponse.ok ? await tasksResponse.json() : [];
+        
+        // Load roadmaps
+        const roadmapsResponse = await app.makeAuthenticatedRequest('/api/roadmap/user');
+        const roadmaps = roadmapsResponse && roadmapsResponse.ok ? await roadmapsResponse.json() : [];
+        
+        // Combine and sort activities
+        const activities = [];
+        
+        tasks.slice(0, 5).forEach(task => {
+            activities.push({
+                type: task.status === 'completed' ? 'completed' : 'task',
+                title: task.status === 'completed' ? `Completed "${task.title}"` : `Created "${task.title}"`,
+                time: task.created_at,
+                timestamp: new Date(task.created_at)
+            });
+        });
+        
+        roadmaps.slice(0, 3).forEach(roadmap => {
+            activities.push({
+                type: 'roadmap',
+                title: `Generated roadmap for "${roadmap.career_goal}"`,
+                time: roadmap.created_at,
+                timestamp: new Date(roadmap.created_at)
+            });
+        });
+        
+        // Sort by timestamp and take top 10
+        activities.sort((a, b) => b.timestamp - a.timestamp);
+        displayActivities(activities.slice(0, 10));
+        
+    } catch (error) {
+        console.error('Error loading activity:', error);
+        document.getElementById('activityList').innerHTML = '<p>Error loading activity</p>';
+    }
+}
+
+function displayActivities(activities) {
+    const container = document.getElementById('activityList');
+    
+    if (activities.length === 0) {
+        container.innerHTML = '<p>No recent activity</p>';
+        return;
+    }
+    
+    container.innerHTML = activities.map(activity => `
+        <div class="activity-item">
+            <div class="activity-icon ${activity.type}">
+                <i class="fas fa-${activity.type === 'completed' ? 'check' : (activity.type === 'roadmap' ? 'route' : 'plus')}"></i>
+            </div>
+            <div class="activity-content">
+                <div class="activity-title">${activity.title}</div>
+                <div class="activity-time">${formatDate(activity.time)}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openChangePasswordModal() {
+    document.getElementById('changePasswordModal').classList.add('show');
+}
+
+function closeChangePasswordModal() {
+    document.getElementById('changePasswordModal').classList.remove('show');
+    document.getElementById('changePasswordForm').reset();
+}
+
+async function changePassword(e) {
+    e.preventDefault();
+    
+    const currentPassword = document.getElementById('currentPassword').value;
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    
+    if (newPassword !== confirmPassword) {
+        showNotification('New passwords do not match', 'error');
+        return;
+    }
+    
+    try {
+        showLoading();
+        // Note: You'll need to implement this endpoint in your backend
+        const response = await app.makeAuthenticatedRequest('/api/user/change-password', {
+            method: 'POST',
+            body: JSON.stringify({
+                current_password: currentPassword,
+                new_password: newPassword
+            })
+        });
+        
+        if (response && response.ok) {
+            showNotification('Password changed successfully!', 'success');
+            closeChangePasswordModal();
+        }
+    } catch (error) {
+        console.error('Error changing password:', error);
+        showNotification('Error changing password', 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+function exportData() {
+    // This would typically make an API call to export user data
+    showNotification('Data export feature coming soon!', 'info');
+}
+
+function deleteAccount() {
+    if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+        if (confirm('This will permanently delete all your data. Are you absolutely sure?')) {
+            showNotification('Account deletion feature coming soon!', 'info');
+        }
+    }
+}
+</script>
+{% endblock %}

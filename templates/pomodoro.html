@@ -1,0 +1,762 @@
+{% extends "base.html" %}
+
+{% block title %}Pomodoro Timer - IntelliTrack{% endblock %}
+{% block page_title %}Pomodoro Timer{% endblock %}
+
+{% block content %}
+<div class="pomodoro-container">
+    <!-- Timer Display -->
+    <div class="timer-section card">
+        <div class="timer-display">
+            <div class="timer-circle">
+                <div class="timer-progress">
+                    <svg class="progress-ring" width="300" height="300">
+                        <circle class="progress-ring-circle-bg" cx="150" cy="150" r="140"></circle>
+                        <circle class="progress-ring-circle" cx="150" cy="150" r="140"></circle>
+                    </svg>
+                    <div class="timer-text">
+                        <div class="timer-minutes" id="timerMinutes">25</div>
+                        <div class="timer-separator">:</div>
+                        <div class="timer-seconds" id="timerSeconds">00</div>
+                    </div>
+                </div>
+            </div>
+            <div class="timer-status" id="timerStatus">Ready to Start</div>
+        </div>
+        
+        <!-- Timer Controls -->
+        <div class="timer-controls">
+            <button class="timer-btn btn-primary" id="startBtn" onclick="startTimer()">
+                <i class="fas fa-play"></i>
+                Start
+            </button>
+            <button class="timer-btn btn-warning" id="pauseBtn" onclick="pauseTimer()" disabled>
+                <i class="fas fa-pause"></i>
+                Pause
+            </button>
+            <button class="timer-btn btn-outline" id="resetBtn" onclick="resetTimer()">
+                <i class="fas fa-redo"></i>
+                Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- Timer Settings -->
+    <div class="settings-section card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-cog"></i>
+                Timer Settings
+            </h3>
+        </div>
+        
+        <div class="settings-grid">
+            <div class="setting-group">
+                <label class="form-label">Work Duration (minutes)</label>
+                <input type="number" id="workMinutes" class="form-input" value="25" min="1" max="60">
+            </div>
+            
+            <div class="setting-group">
+                <label class="form-label">Break Duration (minutes)</label>
+                <input type="number" id="breakMinutes" class="form-input" value="5" min="1" max="30">
+            </div>
+            
+            <div class="setting-group">
+                <label class="form-label">Long Break Duration (minutes)</label>
+                <input type="number" id="longBreakMinutes" class="form-input" value="15" min="1" max="60">
+            </div>
+            
+            <div class="setting-group">
+                <label class="form-label">Sessions before Long Break</label>
+                <input type="number" id="sessionsBeforeLongBreak" class="form-input" value="4" min="1" max="10">
+            </div>
+        </div>
+        
+        <div class="settings-actions">
+            <button class="btn btn-primary" onclick="saveSettings()">
+                <i class="fas fa-save"></i>
+                Save Settings
+            </button>
+        </div>
+    </div>
+
+    <!-- Session Stats -->
+    <div class="stats-section card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-chart-bar"></i>
+                Today's Progress
+            </h3>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number" id="totalSessions">0</div>
+                    <div class="stat-label">Sessions Completed</div>
+                </div>
+            </div>
+            
+            <div class="stat-item">
+                <div class="stat-icon">
+                    <i class="fas fa-hourglass-half"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number" id="totalFocusTime">0h</div>
+                    <div class="stat-label">Focus Time</div>
+                </div>
+            </div>
+            
+            <div class="stat-item">
+                <div class="stat-icon">
+                    <i class="fas fa-coffee"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number" id="totalBreakTime">0h</div>
+                    <div class="stat-label">Break Time</div>
+                </div>
+            </div>
+            
+            <div class="stat-item">
+                <div class="stat-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number" id="productivityScore">0%</div>
+                    <div class="stat-label">Productivity</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Session History -->
+    <div class="history-section card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-history"></i>
+                Recent Sessions
+            </h3>
+            <button class="btn btn-sm btn-outline" onclick="clearHistory()">
+                <i class="fas fa-trash"></i>
+                Clear History
+            </button>
+        </div>
+        
+        <div class="session-history" id="sessionHistory">
+            <div class="empty-history">
+                <i class="fas fa-clock"></i>
+                <p>No sessions completed yet. Start your first Pomodoro session!</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Break Notification Modal -->
+<div id="breakModal" class="modal">
+    <div class="modal-content break-modal">
+        <div class="break-notification">
+            <div class="break-icon">
+                <i class="fas fa-coffee"></i>
+            </div>
+            <h3>Time for a Break!</h3>
+            <p id="breakMessage">Great work! Take a short break to recharge.</p>
+            <div class="break-timer" id="breakTimer">05:00</div>
+            <div class="break-actions">
+                <button class="btn btn-success" onclick="startBreak()">
+                    <i class="fas fa-play"></i>
+                    Start Break
+                </button>
+                <button class="btn btn-outline" onclick="skipBreak()">
+                    <i class="fas fa-forward"></i>
+                    Skip Break
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.pomodoro-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: grid;
+    gap: 2rem;
+}
+
+.timer-section {
+    text-align: center;
+    padding: 3rem 2rem;
+}
+
+.timer-display {
+    margin-bottom: 2rem;
+}
+
+.timer-circle {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+
+.timer-progress {
+    position: relative;
+    display: inline-block;
+}
+
+.progress-ring {
+    transform: rotate(-90deg);
+}
+
+.progress-ring-circle-bg {
+    fill: none;
+    stroke: #e9ecef;
+    stroke-width: 8;
+}
+
+.progress-ring-circle {
+    fill: none;
+    stroke: #3498db;
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 879.6;
+    stroke-dashoffset: 879.6;
+    transition: stroke-dashoffset 0.3s ease;
+}
+
+.timer-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: baseline;
+    font-family: 'Courier New', monospace;
+}
+
+.timer-minutes,
+.timer-seconds {
+    font-size: 3rem;
+    font-weight: 700;
+    color: #2c3e50;
+}
+
+.timer-separator {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #7f8c8d;
+    margin: 0 0.5rem;
+}
+
+.timer-status {
+    font-size: 1.2rem;
+    color: #7f8c8d;
+    margin-bottom: 1rem;
+}
+
+.timer-controls {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.timer-btn {
+    padding: 1rem 2rem;
+    font-size: 1rem;
+    border-radius: 50px;
+    min-width: 120px;
+}
+
+.timer-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.setting-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.settings-actions {
+    text-align: center;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1.5rem;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.stat-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.2rem;
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 0.25rem;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: #7f8c8d;
+}
+
+.session-history {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.session-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border-bottom: 1px solid #f1f3f4;
+    transition: all 0.3s ease;
+}
+
+.session-item:hover {
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.session-item:last-child {
+    border-bottom: none;
+}
+
+.session-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.session-type {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1rem;
+}
+
+.session-type.work {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+}
+
+.session-type.break {
+    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+}
+
+.session-type.long-break {
+    background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+}
+
+.session-details h4 {
+    margin: 0;
+    font-size: 1rem;
+    color: #2c3e50;
+}
+
+.session-details p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #7f8c8d;
+}
+
+.session-duration {
+    font-weight: 600;
+    color: #3498db;
+}
+
+.empty-history {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: #7f8c8d;
+}
+
+.empty-history i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    display: block;
+    color: #bdc3c7;
+}
+
+.break-modal {
+    max-width: 400px;
+    text-align: center;
+}
+
+.break-notification {
+    padding: 1rem;
+}
+
+.break-icon {
+    font-size: 4rem;
+    color: #2ecc71;
+    margin-bottom: 1rem;
+}
+
+.break-notification h3 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: #2c3e50;
+}
+
+.break-notification p {
+    color: #7f8c8d;
+    margin-bottom: 1.5rem;
+}
+
+.break-timer {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #3498db;
+    margin-bottom: 1.5rem;
+    font-family: 'Courier New', monospace;
+}
+
+.break-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+@media (max-width: 768px) {
+    .timer-minutes,
+    .timer-seconds {
+        font-size: 2rem;
+    }
+    
+    .timer-separator {
+        font-size: 1.5rem;
+    }
+    
+    .timer-controls {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .timer-btn {
+        width: 100%;
+        max-width: 200px;
+    }
+    
+    .settings-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .break-actions {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let timer = null;
+let timeLeft = 25 * 60; // 25 minutes in seconds
+let totalTime = 25 * 60;
+let isRunning = false;
+let isBreak = false;
+let sessionsCompleted = 0;
+let currentSession = 0;
+let settings = {
+    workMinutes: 25,
+    breakMinutes: 5,
+    longBreakMinutes: 15,
+    sessionsBeforeLongBreak: 4
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadSettings();
+    loadStats();
+    updateTimerDisplay();
+    updateProgressRing();
+});
+
+function loadSettings() {
+    const savedSettings = Storage.get('pomodoroSettings', settings);
+    settings = { ...settings, ...savedSettings };
+    
+    document.getElementById('workMinutes').value = settings.workMinutes;
+    document.getElementById('breakMinutes').value = settings.breakMinutes;
+    document.getElementById('longBreakMinutes').value = settings.longBreakMinutes;
+    document.getElementById('sessionsBeforeLongBreak').value = settings.sessionsBeforeLongBreak;
+}
+
+function saveSettings() {
+    settings.workMinutes = parseInt(document.getElementById('workMinutes').value);
+    settings.breakMinutes = parseInt(document.getElementById('breakMinutes').value);
+    settings.longBreakMinutes = parseInt(document.getElementById('longBreakMinutes').value);
+    settings.sessionsBeforeLongBreak = parseInt(document.getElementById('sessionsBeforeLongBreak').value);
+    
+    Storage.set('pomodoroSettings', settings);
+    showNotification('Settings saved successfully!', 'success');
+}
+
+function startTimer() {
+    if (isRunning) return;
+    
+    isRunning = true;
+    document.getElementById('startBtn').disabled = true;
+    document.getElementById('pauseBtn').disabled = false;
+    document.getElementById('timerStatus').textContent = isBreak ? 'Break Time' : 'Focus Time';
+    
+    timer = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        updateProgressRing();
+        
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            timer = null;
+            isRunning = false;
+            
+            if (isBreak) {
+                startWorkSession();
+            } else {
+                completeWorkSession();
+            }
+        }
+    }, 1000);
+}
+
+function pauseTimer() {
+    if (!isRunning) return;
+    
+    clearInterval(timer);
+    timer = null;
+    isRunning = false;
+    document.getElementById('startBtn').disabled = false;
+    document.getElementById('pauseBtn').disabled = true;
+    document.getElementById('timerStatus').textContent = 'Paused';
+}
+
+function resetTimer() {
+    clearInterval(timer);
+    timer = null;
+    isRunning = false;
+    isBreak = false;
+    timeLeft = settings.workMinutes * 60;
+    totalTime = timeLeft;
+    
+    document.getElementById('startBtn').disabled = false;
+    document.getElementById('pauseBtn').disabled = true;
+    document.getElementById('timerStatus').textContent = 'Ready to Start';
+    
+    updateTimerDisplay();
+    updateProgressRing();
+}
+
+function updateTimerDisplay() {
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+    
+    document.getElementById('timerMinutes').textContent = minutes.toString().padStart(2, '0');
+    document.getElementById('timerSeconds').textContent = seconds.toString().padStart(2, '0');
+}
+
+function updateProgressRing() {
+    const progress = ((totalTime - timeLeft) / totalTime) * 100;
+    const circumference = 2 * Math.PI * 140;
+    const offset = circumference - (progress / 100) * circumference;
+    
+    document.querySelector('.progress-ring-circle').style.strokeDashoffset = offset;
+}
+
+function completeWorkSession() {
+    sessionsCompleted++;
+    currentSession++;
+    saveSession('work', settings.workMinutes);
+    
+    if (currentSession >= settings.sessionsBeforeLongBreak) {
+        showBreakModal('long');
+    } else {
+        showBreakModal('short');
+    }
+}
+
+function showBreakModal(type) {
+    const modal = document.getElementById('breakModal');
+    const message = document.getElementById('breakMessage');
+    const timer = document.getElementById('breakTimer');
+    
+    if (type === 'long') {
+        message.textContent = 'Excellent work! Take a longer break to recharge.';
+        timer.textContent = formatTime(settings.longBreakMinutes * 60);
+        timeLeft = settings.longBreakMinutes * 60;
+    } else {
+        message.textContent = 'Great work! Take a short break to recharge.';
+        timer.textContent = formatTime(settings.breakMinutes * 60);
+        timeLeft = settings.breakMinutes * 60;
+    }
+    
+    totalTime = timeLeft;
+    isBreak = true;
+    modal.classList.add('show');
+}
+
+function startBreak() {
+    document.getElementById('breakModal').classList.remove('show');
+    startTimer();
+}
+
+function skipBreak() {
+    document.getElementById('breakModal').classList.remove('show');
+    startWorkSession();
+}
+
+function startWorkSession() {
+    isBreak = false;
+    timeLeft = settings.workMinutes * 60;
+    totalTime = timeLeft;
+    updateTimerDisplay();
+    updateProgressRing();
+    
+    document.getElementById('startBtn').disabled = false;
+    document.getElementById('pauseBtn').disabled = true;
+    document.getElementById('timerStatus').textContent = 'Ready to Start';
+}
+
+function saveSession(type, duration) {
+    const sessions = Storage.get('pomodoroSessions', []);
+    const session = {
+        type: type,
+        duration: duration,
+        timestamp: new Date().toISOString()
+    };
+    
+    sessions.unshift(session);
+    if (sessions.length > 50) sessions.length = 50; // Keep only last 50 sessions
+    
+    Storage.set('pomodoroSessions', sessions);
+    loadStats();
+    updateSessionHistory();
+}
+
+function loadStats() {
+    const sessions = Storage.get('pomodoroSessions', []);
+    const today = new Date().toDateString();
+    
+    const todaySessions = sessions.filter(s => 
+        new Date(s.timestamp).toDateString() === today
+    );
+    
+    const workSessions = todaySessions.filter(s => s.type === 'work');
+    const breakSessions = todaySessions.filter(s => s.type === 'break' || s.type === 'long-break');
+    
+    const totalFocusTime = workSessions.reduce((sum, s) => sum + s.duration, 0);
+    const totalBreakTime = breakSessions.reduce((sum, s) => sum + s.duration, 0);
+    
+    document.getElementById('totalSessions').textContent = workSessions.length;
+    document.getElementById('totalFocusTime').textContent = formatHours(totalFocusTime);
+    document.getElementById('totalBreakTime').textContent = formatHours(totalBreakTime);
+    
+    const productivity = totalFocusTime > 0 ? Math.round((totalFocusTime / (totalFocusTime + totalBreakTime)) * 100) : 0;
+    document.getElementById('productivityScore').textContent = productivity + '%';
+}
+
+function updateSessionHistory() {
+    const sessions = Storage.get('pomodoroSessions', []);
+    const container = document.getElementById('sessionHistory');
+    
+    if (sessions.length === 0) {
+        container.innerHTML = `
+            <div class="empty-history">
+                <i class="fas fa-clock"></i>
+                <p>No sessions completed yet. Start your first Pomodoro session!</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = sessions.slice(0, 10).map(session => `
+        <div class="session-item">
+            <div class="session-info">
+                <div class="session-type ${session.type}">
+                    <i class="fas fa-${session.type === 'work' ? 'briefcase' : 'coffee'}"></i>
+                </div>
+                <div class="session-details">
+                    <h4>${session.type === 'work' ? 'Work Session' : (session.type === 'long-break' ? 'Long Break' : 'Short Break')}</h4>
+                    <p>${formatDate(session.timestamp)}</p>
+                </div>
+            </div>
+            <div class="session-duration">${session.duration} min</div>
+        </div>
+    `).join('');
+}
+
+function clearHistory() {
+    if (confirm('Are you sure you want to clear all session history?')) {
+        Storage.remove('pomodoroSessions');
+        loadStats();
+        updateSessionHistory();
+        showNotification('Session history cleared', 'success');
+    }
+}
+
+function formatTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+}
+
+function formatHours(minutes) {
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+    return hours > 0 ? `${hours}h ${remainingMinutes}m` : `${remainingMinutes}m`;
+}
+
+// Initialize session history
+updateSessionHistory();
+</script>
+{% endblock %}

@@ -1,0 +1,641 @@
+{% extends "base.html" %}
+
+{% block title %}Learning Roadmaps - IntelliTrack{% endblock %}
+{% block page_title %}Learning Roadmaps{% endblock %}
+
+{% block content %}
+<div class="roadmaps-container">
+    <!-- Header Section -->
+    <div class="roadmaps-header card">
+        <div class="header-content">
+            <div class="header-text">
+                <h2>🚀 Learning Roadmaps</h2>
+                <p>Get personalized learning paths and career roadmaps powered by AI</p>
+            </div>
+            <button class="btn btn-primary btn-lg" onclick="openRoadmapModal()">
+                <i class="fas fa-plus"></i>
+                Generate New Roadmap
+            </button>
+        </div>
+    </div>
+
+    <!-- Roadmaps Grid -->
+    <div class="roadmaps-grid" id="roadmapsGrid">
+        <div class="loading-placeholder">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading your roadmaps...</p>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="emptyState" style="display: none;">
+        <div class="empty-icon">
+            <i class="fas fa-route"></i>
+        </div>
+        <h3>No roadmaps yet</h3>
+        <p>Generate your first personalized learning roadmap to start your journey!</p>
+        <button class="btn btn-primary" onclick="openRoadmapModal()">
+            <i class="fas fa-plus"></i>
+            Create First Roadmap
+        </button>
+    </div>
+</div>
+
+<!-- Roadmap Generation Modal -->
+<div id="roadmapModal" class="modal">
+    <div class="modal-content roadmap-modal">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fas fa-route"></i>
+                Generate Learning Roadmap
+            </h3>
+            <button class="modal-close" onclick="closeRoadmapModal()">&times;</button>
+        </div>
+        
+        <form id="roadmapForm">
+            <div class="form-group">
+                <label for="careerGoalInput" class="form-label">🎯 Career Goal</label>
+                <input type="text" id="careerGoalInput" class="form-input" 
+                       placeholder="e.g., Full Stack Developer, Data Scientist, AI Engineer" required>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="currentSkill" class="form-label">📊 Current Level</label>
+                    <select id="currentSkill" class="form-input form-select" required>
+                        <option value="">Select your current level</option>
+                        <option value="beginner">🌱 Beginner</option>
+                        <option value="intermediate">📈 Intermediate</option>
+                        <option value="advanced">🚀 Advanced</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="timeframe" class="form-label">⏰ Timeframe</label>
+                    <select id="timeframe" class="form-input form-select" required>
+                        <option value="">Select timeframe</option>
+                        <option value="3 months">3 Months</option>
+                        <option value="6 months">6 Months</option>
+                        <option value="1 year">1 Year</option>
+                        <option value="2 years">2 Years</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="skillsInterestsInput" class="form-label">💡 Current Skills & Interests</label>
+                <div class="tags-input-container">
+                    <div class="tags-display" id="tagsDisplay"></div>
+                    <input type="text" id="skillsInterestsInput" class="form-input" 
+                           placeholder="Type a skill/interest and press Enter">
+                </div>
+                <small>Press Enter after typing each skill or interest</small>
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" class="btn btn-outline" onclick="closeRoadmapModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-magic"></i>
+                    Generate Roadmap
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Roadmap Details Modal -->
+<div id="roadmapDetailsModal" class="modal">
+    <div class="modal-content roadmap-details-modal">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fas fa-route"></i>
+                Learning Roadmap
+            </h3>
+            <button class="modal-close" onclick="closeRoadmapDetailsModal()">&times;</button>
+        </div>
+        
+        <div id="roadmapDetailsContent">
+            <!-- Roadmap content will be loaded here -->
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.roadmaps-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.roadmaps-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+}
+
+.header-text h2 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    color: white;
+}
+
+.header-text p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin: 0;
+}
+
+.roadmaps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.roadmap-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    position: relative;
+    overflow: hidden;
+}
+
+.roadmap-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    border-color: #3498db;
+}
+
+.roadmap-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, #3498db 0%, #2980b9 100%);
+}
+
+.roadmap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.roadmap-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.roadmap-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.roadmap-badge.beginner {
+    background: rgba(46, 204, 113, 0.2);
+    color: #27ae60;
+}
+
+.roadmap-badge.intermediate {
+    background: rgba(243, 156, 18, 0.2);
+    color: #e67e22;
+}
+
+.roadmap-badge.advanced {
+    background: rgba(231, 76, 60, 0.2);
+    color: #c0392b;
+}
+
+.roadmap-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    color: #7f8c8d;
+}
+
+.roadmap-timeframe {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.roadmap-date {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.roadmap-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.roadmap-actions .btn {
+    flex: 1;
+    padding: 0.5rem;
+    font-size: 0.8rem;
+}
+
+.loading-placeholder {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem;
+    color: #7f8c8d;
+}
+
+.loading-placeholder i {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #7f8c8d;
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    color: #bdc3c7;
+}
+
+.empty-state h3 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: #2c3e50;
+}
+
+.empty-state p {
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+}
+
+.roadmap-modal {
+    max-width: 600px;
+}
+
+.roadmap-details-modal {
+    max-width: 800px;
+    max-height: 90vh;
+}
+
+.tags-input-container {
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    padding: 0.5rem;
+    background: white;
+}
+
+.tags-display {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.tag {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.tag-remove {
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.tag-remove:hover {
+    opacity: 0.8;
+}
+
+.roadmap-content {
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 10px;
+    margin-top: 1rem;
+}
+
+.roadmap-content h3 {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+}
+
+.roadmap-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.roadmap-content th {
+    background: rgba(52, 152, 219, 0.1);
+    color: #3498db;
+    padding: 0.8rem;
+    text-align: left;
+    font-weight: 600;
+}
+
+.roadmap-content td {
+    padding: 0.8rem;
+    border-top: 1px solid #e9ecef;
+}
+
+.roadmap-content tr:hover {
+    background: #f8f9fa;
+}
+
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .roadmaps-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentRoadmaps = [];
+let selectedSkills = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadRoadmaps();
+    setupEventListeners();
+});
+
+function setupEventListeners() {
+    // Roadmap form
+    document.getElementById('roadmapForm').addEventListener('submit', generateRoadmap);
+    
+    // Skills input
+    const skillsInput = document.getElementById('skillsInterestsInput');
+    skillsInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addSkill();
+        }
+    });
+}
+
+async function loadRoadmaps() {
+    try {
+        showLoading();
+        const response = await app.makeAuthenticatedRequest('/api/roadmap/user');
+        
+        if (response && response.ok) {
+            currentRoadmaps = await response.json();
+            displayRoadmaps(currentRoadmaps);
+        }
+    } catch (error) {
+        console.error('Error loading roadmaps:', error);
+        showNotification('Error loading roadmaps', 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+function displayRoadmaps(roadmaps) {
+    const grid = document.getElementById('roadmapsGrid');
+    const emptyState = document.getElementById('emptyState');
+    
+    if (roadmaps.length === 0) {
+        grid.style.display = 'none';
+        emptyState.style.display = 'block';
+        return;
+    }
+    
+    grid.style.display = 'grid';
+    emptyState.style.display = 'none';
+    
+    grid.innerHTML = roadmaps.map(roadmap => createRoadmapCard(roadmap)).join('');
+}
+
+function createRoadmapCard(roadmap) {
+    const createdDate = formatDate(roadmap.created_at);
+    
+    return `
+        <div class="roadmap-card" data-roadmap-id="${roadmap.id}">
+            <div class="roadmap-header">
+                <h4 class="roadmap-title">${roadmap.career_goal}</h4>
+                <span class="roadmap-badge ${roadmap.current_level}">${roadmap.current_level}</span>
+            </div>
+            
+            <div class="roadmap-meta">
+                <div class="roadmap-timeframe">
+                    <i class="fas fa-clock"></i>
+                    <span>${roadmap.timeframe}</span>
+                </div>
+                <div class="roadmap-date">
+                    <i class="fas fa-calendar"></i>
+                    <span>${createdDate}</span>
+                </div>
+            </div>
+            
+            <div class="roadmap-actions">
+                <button class="btn btn-primary btn-sm" onclick="viewRoadmapDetails(${roadmap.id})">
+                    <i class="fas fa-eye"></i>
+                    View Details
+                </button>
+                <button class="btn btn-outline btn-sm" onclick="downloadRoadmap(${roadmap.id})">
+                    <i class="fas fa-download"></i>
+                    Download
+                </button>
+                <button class="btn btn-danger btn-sm" onclick="deleteRoadmap(${roadmap.id})">
+                    <i class="fas fa-trash"></i>
+                    Delete
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+async function generateRoadmap(e) {
+    e.preventDefault();
+    
+    const formData = {
+        career_goal: document.getElementById('careerGoalInput').value,
+        current_level: document.getElementById('currentSkill').value,
+        timeframe: document.getElementById('timeframe').value,
+        skills: selectedSkills
+    };
+    
+    try {
+        showLoading();
+        const response = await app.makeAuthenticatedRequest('/api/roadmap/generate', {
+            method: 'POST',
+            body: JSON.stringify(formData)
+        });
+        
+        if (response && response.ok) {
+            const data = await response.json();
+            showNotification('Roadmap generated successfully!', 'success');
+            closeRoadmapModal();
+            loadRoadmaps();
+            document.getElementById('roadmapForm').reset();
+            selectedSkills = [];
+            updateTagsDisplay();
+        }
+    } catch (error) {
+        console.error('Error generating roadmap:', error);
+        showNotification('Error generating roadmap', 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+function addSkill() {
+    const input = document.getElementById('skillsInterestsInput');
+    const skill = input.value.trim();
+    
+    if (skill && !selectedSkills.includes(skill)) {
+        selectedSkills.push(skill);
+        input.value = '';
+        updateTagsDisplay();
+    }
+}
+
+function removeSkill(skill) {
+    selectedSkills = selectedSkills.filter(s => s !== skill);
+    updateTagsDisplay();
+}
+
+function updateTagsDisplay() {
+    const tagsDisplay = document.getElementById('tagsDisplay');
+    tagsDisplay.innerHTML = selectedSkills.map(skill => `
+        <span class="tag">
+            ${skill}
+            <span class="tag-remove" onclick="removeSkill('${skill}')">&times;</span>
+        </span>
+    `).join('');
+}
+
+async function viewRoadmapDetails(roadmapId) {
+    const roadmap = currentRoadmaps.find(r => r.id === roadmapId);
+    if (!roadmap) return;
+    
+    const modal = document.getElementById('roadmapDetailsModal');
+    const content = document.getElementById('roadmapDetailsContent');
+    
+    content.innerHTML = `
+        <div class="roadmap-details">
+            <div class="roadmap-info">
+                <h4>${roadmap.career_goal}</h4>
+                <p><strong>Current Level:</strong> ${roadmap.current_level}</p>
+                <p><strong>Timeframe:</strong> ${roadmap.timeframe}</p>
+                <p><strong>Created:</strong> ${formatDate(roadmap.created_at)}</p>
+            </div>
+            <div class="roadmap-content">
+                ${roadmap.roadmap_data}
+            </div>
+        </div>
+    `;
+    
+    modal.classList.add('show');
+}
+
+function downloadRoadmap(roadmapId) {
+    const roadmap = currentRoadmaps.find(r => r.id === roadmapId);
+    if (!roadmap) return;
+    
+    const content = `
+Learning Roadmap: ${roadmap.career_goal}
+Current Level: ${roadmap.current_level}
+Timeframe: ${roadmap.timeframe}
+Created: ${formatDate(roadmap.created_at)}
+
+${roadmap.roadmap_data}
+    `;
+    
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `roadmap-${roadmap.career_goal.replace(/\s+/g, '-').toLowerCase()}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    showNotification('Roadmap downloaded successfully!', 'success');
+}
+
+async function deleteRoadmap(roadmapId) {
+    if (!confirm('Are you sure you want to delete this roadmap?')) return;
+    
+    try {
+        const response = await app.makeAuthenticatedRequest(`/api/roadmap/${roadmapId}`, {
+            method: 'DELETE'
+        });
+        
+        if (response && response.ok) {
+            showNotification('Roadmap deleted successfully', 'success');
+            loadRoadmaps();
+        }
+    } catch (error) {
+        console.error('Error deleting roadmap:', error);
+        showNotification('Error deleting roadmap', 'error');
+    }
+}
+
+function openRoadmapModal() {
+    document.getElementById('roadmapModal').classList.add('show');
+    document.getElementById('careerGoalInput').focus();
+}
+
+function closeRoadmapModal() {
+    document.getElementById('roadmapModal').classList.remove('show');
+    document.getElementById('roadmapForm').reset();
+    selectedSkills = [];
+    updateTagsDisplay();
+}
+
+function closeRoadmapDetailsModal() {
+    document.getElementById('roadmapDetailsModal').classList.remove('show');
+}
+</script>
+{% endblock %}
